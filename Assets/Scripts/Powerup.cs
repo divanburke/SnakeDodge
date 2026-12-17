@@ -13,7 +13,6 @@ public class Powerup : MonoBehaviour
     {
         Shield,
         SpeedBoost,
-        SlowDown,
         ScoreBoost,
     }
 
@@ -24,7 +23,7 @@ public class Powerup : MonoBehaviour
     [SerializeField, Min(0f)] private float duration = 5f;
 
     [Tooltip("Magnitude of the effect. Speed multiplier for SpeedBoost, "
-        + "slow multiplier for SlowDown, points added for ScoreBoost.")]
+        + "points added for ScoreBoost.")]
     [SerializeField, Min(0f)] private float magnitude = 1.5f;
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -52,9 +51,6 @@ public class Powerup : MonoBehaviour
                 break;
             case PowerupType.SpeedBoost:
                 player.ActivateSpeedBoost(duration, magnitude);
-                break;
-            case PowerupType.SlowDown:
-                player.ActivateSlowDown(duration, magnitude);
                 break;
             case PowerupType.ScoreBoost:
                 GameManager.score += Mathf.RoundToInt(magnitude);

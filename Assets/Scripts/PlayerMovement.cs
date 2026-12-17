@@ -61,14 +61,8 @@ public class PlayerMovement : MonoBehaviour
     /// <summary>Multiplier applied to movement speed while a speed boost is active.</summary>
     private float speedMultiplier = 1f;
 
-    /// <summary>Multiplier applied to movement speed while a slow-down is active.</summary>
-    private float slowMultiplier = 1f;
-
     /// <summary>Countdown coroutine for an active speed boost.</summary>
     private Coroutine speedTimer;
-
-    /// <summary>Countdown coroutine for an active slow-down.</summary>
-    private Coroutine slowTimer;
 
     /// <summary>Snake colliders whose contact with the player is currently disabled.</summary>
     private readonly HashSet<Collider2D> ignoredSnakeColliders = new HashSet<Collider2D>();
@@ -199,7 +193,7 @@ public class PlayerMovement : MonoBehaviour
         Vector2 targetPosition = startPosition + direction * stepDistance;
         
         // Calculate exactly how long this movement step should take
-        float effectiveSpeed = speed * speedMultiplier * slowMultiplier;
+        float effectiveSpeed = speed * speedMultiplier;
         float travelDuration = stepDistance / effectiveSpeed;
         float elapsedTime = 0f;
 
@@ -393,35 +387,11 @@ public class PlayerMovement : MonoBehaviour
         speedTimer = StartCoroutine(SpeedCountdown(duration));
     }
 
-    /// <summary>
-    /// Temporarily reduces the player's movement speed. Calling while a
-    /// slow-down is already active restarts the timer with the new duration.
-    /// </summary>
-    /// <param name="duration">Seconds the slow-down lasts.</param>
-    /// <param name="multiplier">Speed multiplier (0.5 = half as fast).</param>
-    public void ActivateSlowDown(float duration, float multiplier)
-    {
-        slowMultiplier = multiplier;
-        GameManager.PlayShieldSound();
-
-        if (slowTimer != null)
-            StopCoroutine(slowTimer);
-
-        slowTimer = StartCoroutine(SlowCountdown(duration));
-    }
-
     private IEnumerator SpeedCountdown(float duration)
     {
         yield return new WaitForSeconds(duration);
         speedMultiplier = 1f;
         speedTimer = null;
-    }
-
-    private IEnumerator SlowCountdown(float duration)
-    {
-        yield return new WaitForSeconds(duration);
-        slowMultiplier = 1f;
-        slowTimer = null;
     }
 
     /// <summary>
@@ -570,12 +540,6 @@ public class PlayerMovement : MonoBehaviour
         if (other.CompareTag("SpeedBoost") || other.transform.root.CompareTag("SpeedBoost"))
         {
             ActivateSpeedBoost(5f, 2f);
-            other.gameObject.SetActive(false);
-        }
-
-        if (other.CompareTag("SlowDown") || other.transform.root.CompareTag("SlowDown"))
-        {
-            ActivateSlowDown(5f, 0.5f);
             other.gameObject.SetActive(false);
         }
 
