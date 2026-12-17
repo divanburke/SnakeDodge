@@ -130,7 +130,7 @@ public class SnakeMovement : MonoBehaviour
             waypoints[i] = waypointObjects[i].position;
         }
 
-        // Find snake body parts.
+        // Find snake body parts tagged "Snake".
         List<Transform> validParts = new List<Transform>();
 
         for (int i = 0; i < transform.childCount; i++)
@@ -141,9 +141,7 @@ public class SnakeMovement : MonoBehaviour
                 validParts.Add(child);
         }
 
-        snakeParts = validParts.ToArray();
-
-        if (snakeParts.Length == 0)
+        if (validParts.Count == 0)
         {
             Debug.LogError(
                 "Snake has no body parts tagged Snake!"
@@ -153,7 +151,34 @@ public class SnakeMovement : MonoBehaviour
             return;
         }
 
-        head_rb = snakeParts[0].GetComponent<Rigidbody2D>();
+        // The head is the part that owns the Rigidbody2D. Put it first so
+        // snakeParts[0] is always the head, regardless of hierarchy order.
+        Transform head = null;
+        List<Transform> body = new List<Transform>();
+
+        foreach (Transform part in validParts)
+        {
+            if (part.GetComponent<Rigidbody2D>() != null && head == null)
+                head = part;
+            else
+                body.Add(part);
+        }
+
+        if (head == null)
+        {
+            Debug.LogError(
+                "Snake head needs a Rigidbody2D!"
+            );
+
+            enabled = false;
+            return;
+        }
+
+        snakeParts = new Transform[validParts.Count];
+        snakeParts[0] = head;
+        body.CopyTo(snakeParts, 1);
+
+        head_rb = head.GetComponent<Rigidbody2D>();
 
         if (head_rb == null)
         {
@@ -219,10 +244,11 @@ public class SnakeMovement : MonoBehaviour
     }
 
     /// <summary>
-    /// Picks the next waypoint along the configured route direction. Choosing
-    /// the next endpoint of the nearest path segment makes a reversed snake
-    /// start along the same route in the opposite direction, even when its
-    /// head is between waypoints.
+    /// Picks the next waypoint along the configured route direction. The snake
+    /// always travels forward in path order. When the head sits between two
+    /// waypoints, the path's forward direction decides whether to continue to
+    /// the next waypoint or first reach the closest one, so the snake never
+    /// starts by moving backward and then "correcting."
     /// </summary>
     private int FindNextWaypointIndex(Vector2 headPosition)
     {
@@ -239,30 +265,24 @@ public class SnakeMovement : MonoBehaviour
             }
         }
 
-        // If already at a waypoint, continue to the next point in route order.
+        // Already at (or essentially on top of) a waypoint: continue forward.
         if (closestWaypointDistance <= headWaypointReachDistance)
             return (closestWaypointIndex + 1) % waypoints.Length;
 
-        int nextWaypointIndex = 1 % waypoints.Length;
-        float closestSegmentDistance = float.MaxValue;
+        // Direction the path travels at the closest waypoint.
+        int nextIndex = (closestWaypointIndex + 1) % waypoints.Length;
+        Vector2 forward = (waypoints[nextIndex] - waypoints[closestWaypointIndex]).normalized;
 
-        for (int i = 0; i < waypoints.Length; i++)
-        {
-            int nextIndex = (i + 1) % waypoints.Length;
-            float distance = DistanceFromPointToSegment(
-                headPosition,
-                waypoints[i],
-                waypoints[nextIndex]
-            );
+        // Vector from the closest waypoint to the head.
+        Vector2 offset = headPosition - waypoints[closestWaypointIndex];
 
-            if (distance < closestSegmentDistance)
-            {
-                closestSegmentDistance = distance;
-                nextWaypointIndex = nextIndex;
-            }
-        }
+        // If the head is already ahead of the closest waypoint along the
+        // forward direction, keep going to the next waypoint. Otherwise head
+        // to the closest waypoint first.
+        if (Vector2.Dot(forward, offset) > 0f)
+            return nextIndex;
 
-        return nextWaypointIndex;
+        return closestWaypointIndex;
     }
 
     // ==========================================
