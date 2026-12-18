@@ -515,8 +515,9 @@ public class SnakeMovement : MonoBehaviour
 
             Transform part = orderedParts[i];
 
-            // The tail faces away from the body (backwards along the path).
-            Vector2 facing = (i == orderedParts.Length - 1) ? -tangent : tangent;
+            // The tail faces toward the body (forward along the path), which
+            // matches the original RotateTail behaviour.
+            Vector2 facing = tangent;
 
             if (immediate)
             {
