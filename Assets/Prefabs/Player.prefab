@@ -12,8 +12,8 @@ GameObject:
   - component: {fileID: 5647124378642578832}
   - component: {fileID: 5718885270298070755}
   - component: {fileID: 5610700905027296873}
-  - component: {fileID: 5017337318285298046}
   - component: {fileID: 3647107348304856041}
+  - component: {fileID: 5881310585835103051}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -154,8 +154,28 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 4
---- !u!61 &5017337318285298046
-BoxCollider2D:
+--- !u!114 &3647107348304856041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 477514323922433582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c82e43b35c5e4ec3a54b55fee43bf1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
+  stepDistance: 1
+  speed: 8
+  repeatPause: 0.01
+  startPosition: {fileID: 0}
+  uiManager: {fileID: 0}
+  shieldPrefab: {fileID: 2717227733171225960}
+  shieldPickupPrefab: {fileID: 0}
+  shieldDuration: 5
+--- !u!58 &5881310585835103051
+CircleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -189,37 +209,7 @@ BoxCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.015625, y: 1.015625}
-    newSize: {x: 0.65, y: 0.65}
-    adaptiveTilingThreshold: 0.5
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 0.7, y: 0.7}
-  m_EdgeRadius: 0
---- !u!114 &3647107348304856041
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 477514323922433582}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1c82e43b35c5e4ec3a54b55fee43bf1e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
-  stepDistance: 1
-  speed: 8
-  repeatPause: 0.01
-  startPosition: {fileID: 0}
-  uiManager: {fileID: 0}
-  shieldPrefab: {fileID: 2717227733171225960}
-  shieldPickupPrefab: {fileID: 0}
-  shieldDuration: 5
+  m_Radius: 0.5078125
 --- !u!1 &2717227733171225960
 GameObject:
   m_ObjectHideFlags: 0
