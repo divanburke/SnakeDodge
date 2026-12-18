@@ -300,12 +300,44 @@ public class SnakeMovement : MonoBehaviour
     }
 
     /// <summary>
-    /// Orders the parts by their arc distance behind the head, following the
-    /// path. This makes the result independent of hierarchy order.
+    /// Orders the parts by their arc distance from the head along the authored
+    /// chain direction. Normally the body sits behind the head, but when
+    /// <see cref="reverseWaypointOrder"/> flips the path the authored chain can
+    /// extend forward instead; picking the direction from the nearest part
+    /// keeps the head-to-tail order correct either way. This makes the result
+    /// independent of hierarchy order.
     /// </summary>
     private Transform[] OrderPartsAlongPath(List<Transform> parts, Transform head)
     {
         float headA = ClosestArcOnPath(head.position);
+
+        // Find the closest other part and which way along the path it lies.
+        // That is the direction the authored chain runs (head -> body -> tail).
+        bool chainForward = false;
+        float nearestDistance = float.MaxValue;
+        foreach (Transform part in parts)
+        {
+            if (part == head)
+                continue;
+
+            float arc = ClosestArcOnPath(part.position);
+            float forwardDistance = Mathf.Repeat(arc - headA, pathLength);
+            float behindDistance = Mathf.Repeat(headA - arc, pathLength);
+
+            if (forwardDistance < behindDistance)
+            {
+                if (forwardDistance < nearestDistance)
+                {
+                    nearestDistance = forwardDistance;
+                    chainForward = true;
+                }
+            }
+            else if (behindDistance < nearestDistance)
+            {
+                nearestDistance = behindDistance;
+                chainForward = false;
+            }
+        }
 
         List<Transform> rest = new List<Transform>();
         foreach (Transform part in parts)
@@ -314,8 +346,8 @@ public class SnakeMovement : MonoBehaviour
 
         rest.Sort((a, b) =>
         {
-            float da = Mathf.Repeat(headA - ClosestArcOnPath(a.position), pathLength);
-            float db = Mathf.Repeat(headA - ClosestArcOnPath(b.position), pathLength);
+            float da = ChainDistance(a, headA, chainForward);
+            float db = ChainDistance(b, headA, chainForward);
             return da.CompareTo(db);
         });
 
@@ -325,6 +357,14 @@ public class SnakeMovement : MonoBehaviour
             ordered[i + 1] = rest[i];
 
         return ordered;
+    }
+
+    private float ChainDistance(Transform part, float headArc, bool forward)
+    {
+        float arc = ClosestArcOnPath(part.position);
+        return forward
+            ? Mathf.Repeat(arc - headArc, pathLength)
+            : Mathf.Repeat(headArc - arc, pathLength);
     }
 
     private List<Transform> FindWaypointChildren()
