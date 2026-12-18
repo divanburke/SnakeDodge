@@ -1,15 +1,15 @@
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class InGameUIManager : MonoBehaviour
 {
-    [SerializeField] private Text levelText;
+    [SerializeField] private TMP_Text levelText;
 
     private void Start()
     {
         if (levelText == null)
-            levelText = GetComponent<Text>();
-        
+            levelText = GetComponentInChildren<TMP_Text>(true);
+
         UpdateLevelText();
     }
 
@@ -21,6 +21,6 @@ public class InGameUIManager : MonoBehaviour
     public void UpdateLevelText()
     {
         if (levelText != null)
-            levelText.text = $"Level: {GameManager.currentLevel}";
+            levelText.text = $"Level {GameManager.currentLevel}";
     }
 }
